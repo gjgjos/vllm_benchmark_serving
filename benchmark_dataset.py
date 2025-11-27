@@ -19,6 +19,7 @@ import io
 import json
 import logging
 import random
+import datetime
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -35,7 +36,11 @@ from transformers import PreTrainedTokenizerBase
 from vllm.lora.request import LoRARequest
 from vllm.lora.utils import get_adapter_absolute_path
 from vllm.multimodal import MultiModalDataDict
-from vllm.transformers_utils.tokenizer import AnyTokenizer, get_lora_tokenizer
+
+try:
+    from vllm.transformers_utils.tokenizer import AnyTokenizer, get_lora_tokenizer
+except ImportError:
+    from vllm.transformers_utils.tokenizer import AnyTokenizer, get_tokenizer
 
 logger = logging.getLogger(__name__)
 
@@ -328,8 +333,11 @@ class RandomDataset(BenchmarkDataset):
         output_high = int(output_len * (1 + range_ratio))
 
         # Add logging for debugging
-        logger.info("Sampling input_len from [%s, %s]", input_low, input_high)
-        logger.info("Sampling output_len from [%s, %s]", output_low, output_high)
+        current_time = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        logger.info("%s - Sampling input_len from [%s, %s]", current_time, input_low, input_high)
+
+        current_time = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        logger.info("%s - Sampling output_len from [%s, %s]", current_time, output_low, output_high)
 
         input_lens = np.random.randint(input_low, input_high + 1, size=num_requests)
         output_lens = np.random.randint(output_low, output_high + 1, size=num_requests)
